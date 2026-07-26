@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تەنها بۆ تۆ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #7df9ff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Stars background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #ffffff;
+            border-radius: 50%;
+            animation: twinkle 2s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Moon */
+        .moon {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            width: 60px;
+            height: 60px;
+            background: #f4f6f0;
+            border-radius: 50%;
+            box-shadow: 0 0 25px rgba(244, 246, 240, 0.5);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 90%;
+            max-width: 500px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(125, 249, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1.title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #7df9ff;
+            margin-bottom: 25px;
+            text-shadow: 0 0 10px rgba(125, 249, 255, 0.4);
+        }
+
+        .step {
+            display: none;
+            animation: slideIn 0.5s ease-in-out;
+        }
+
+        .step.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        p.question {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            background: transparent;
+            border: 2px solid #7df9ff;
+            color: #7df9ff;
+            padding: 10px 22px;
+            font-size: 16px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px rgba(125, 249, 255, 0.2);
+        }
+
+        button:hover {
+            background: #7df9ff;
+            color: #0b0f19;
+            box-shadow: 0 0 15px rgba(125, 249, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .result-box {
+            font-size: 18px;
+            margin-top: 15px;
+            line-height: 1.6;
+            color: #a5f3fc;
+        }
+
+        .footer-text {
+            margin-top: 20px;
+            font-size: 15px;
+            color: #7df9ff;
+            line-height: 1.5;
+        }
+
+        .back-btn {
+            margin-top: 25px;
+            background: rgba(125, 249, 255, 0.1);
+            font-size: 14px;
+            padding: 8px 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="stars"></div>
+    <div class="moon"></div>
+
+    <div class="container">
+        <!-- Step 1: Welcome title and entry -->
+        <div class="step active" id="step-1">
+            <h1 class="title">بەڕێز</h1>
+            <button onclick="nextStep(2)">داخیل بوونی پرسیار</button>
+        </div>
+
+        <!-- Step 2: Anger question -->
+        <div class="step" id="step-2">
+            <p class="question">دوێنێ بۆ لە من تووڕە بووی؟</p>
+            <div class="btn-group">
+                <button onclick="showAnswer2('fault')">خەتا لە تۆ بوو</button>
+                <button onclick="showAnswer2('random')">هەروا هەزم کرد</button>
+            </div>
+            <div id="answer-2" class="result-box"></div>
+        </div>
+
+        <!-- Step 3: Father or Uncle question -->
+        <div class="step" id="step-3">
+            <p class="question">تۆ بە باوکت چووی یان مامت؟</p>
+            <div class="btn-group">
+                <button onclick="showAnswer3('father')">باوک</button>
+                <button onclick="showAnswer3('uncle')">مام</button>
+            </div>
+            <div id="answer-3" class="result-box"></div>
+        </div>
+
+        <!-- Step 4: Final Question -->
+        <div class="step" id="step-4">
+            <p class="question">ئایا ئەمن ئاقرم؟</p>
+            <div class="btn-group">
+                <button onclick="showAnswer4('yes1')">بەڵێ</button>
+                <button onclick="showAnswer4('yes2')">بەڵێ.</button>
+                <button onclick="showAnswer4('yes3')">هەر بەڵێ</button>
+            </div>
+            <div id="answer-4" class="result-box"></div>
+        </div>
+
+        <!-- Step 5: Final conclusion -->
+        <div class="step" id="step-5">
+            <p class="footer-text">دەستەکانت خۆش بۆ کات دانانی، دانیشتبووی منداڵە تەرەیان دەهینە کۆتایی.</p>
+            <button class="back-btn" onclick="resetApp()">گەڕانەوە بۆ سەرەتا 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        // Generate random background stars
+        const starsContainer = document.getElementById('stars');
+        const starCount = 60;
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.left = `${Math.random() * 100}%`;
+            const size = Math.random() * 3 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.animationDuration = `${Math.random() * 3 + 1}s`;
+            star.style.animationDelay = `${Math.random() * 2}s`;
+            starsContainer.appendChild(star);
+        }
+
+        function nextStep(stepNumber) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${stepNumber}`).classList.add('active');
+        }
+
+        function showAnswer2(type) {
+            const ansDiv = document.getElementById('answer-2');
+            if (type === 'fault') {
+                ansDiv.innerHTML = `بەس وانیە ڕەحمان <br><br> <button onclick="nextStep(3)">پاشان بۆ پرسیاری داهاتوو ⬅️</button>`;
+            } else {
+                ansDiv.innerHTML = `ئەی دەست خۆش 😄 <br><br> <button onclick="nextStep(3)">بۆ پرسیاری داهاتوو ⬅️</button>`;
+            }
+        }
+
+        function showAnswer3(type) {
+            const ansDiv = document.getElementById('answer-3');
+            if (type === 'father') {
+                ansDiv.innerHTML = `ئەی لە خوا بەزیات بێ زۆرم پێ خۆش بوو <br><br> <button onclick="nextStep(4)">بۆ پرسیاری کۆتایی ⬅️</button>`;
+            } else {
+                ansDiv.innerHTML = `قووری کوێ بکەم بەسەر خۆما 😂 <br><br> <button onclick="nextStep(4)">بۆ پرسیاری کۆتایی ⬅️</button>`;
+            }
+        }
+
+        function showAnswer4(type) {
+            const ansDiv = document.getElementById('answer-4');
+            ansDiv.innerHTML = `بەڵێ <br><br> <button onclick="nextStep(5)">کۆتایی ⬅️</button>`;
+        }
+
+        function resetApp() {
+            document.getElementById('answer-2').innerHTML = '';
+            document.getElementById('answer-3').innerHTML = '';
+            document.getElementById('answer-4').innerHTML = '';
+            nextStep(1);
+        }
+    </script>
+</body>
+</html>
